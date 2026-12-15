@@ -38,18 +38,27 @@ import { basename, join, resolve, sep } from "node:path";
 
 const RESET = "\x1b[0m";
 
-// Dracula purple color (RGB: 189, 147, 249 / #bd93f9)
-const DRACULA_PURPLE = rgbColor(189, 147, 249);
+/**
+ * Nightfox (opaque variant) palette, taken from https://github.com/cange/nightfox.zed.
+ * The header picks its colors straight from the palette instead of the Pi theme tokens, so the
+ * ha-ui header keeps the Nightfox look whichever Pi theme is active.
+ */
+// Magenta / bright magenta
+const NIGHTFOX_MAGENTA = rgbColor(157, 121, 214);
+const NIGHTFOX_ACCENT = rgbColor(186, 161, 226);
+// Line-number blue-grey and the editor foreground
+const NIGHTFOX_DIM = rgbColor(113, 131, 155);
+const NIGHTFOX_TEXT = rgbColor(205, 206, 207);
 
-/** Slogan drawn under the header, in bold red. */
+/** Slogan drawn under the header, in bold Nightfox magenta. */
 const SLOGAN = "Manusia akan di gantikan oleh AI? Saya akan lawan \u{f0238}\u{f0238}";
-// Bold red (RGB: 255, 0, 0)
-const SLOGAN_COLOR = rgbColor(255, 0, 0);
+// Bold Nightfox magenta, same as the portrait
+const SLOGAN_COLOR = NIGHTFOX_MAGENTA;
 /** Rule character that separates the info block from the slogan. */
 const RULE_CHAR = "─";
 
-// Maxwell the cat color (Dracula purple)
-const CAT_COLOR = DRACULA_PURPLE;
+// Maxwell the cat color (Nightfox magenta)
+const CAT_COLOR = NIGHTFOX_MAGENTA;
 
 /** Delay between Maxwell spinner frames while the portrait is on screen. */
 const FRAME_DELAY_MS = 80;
@@ -752,12 +761,12 @@ function describeWorkspace(cwd: string): HeaderWorkspace {
 }
 
 /**
- * Footer under the info block: a full-width rule and the slogan, both bold red.
+ * Footer under the info block: a full-width rule and the slogan, both bold Nightfox magenta.
  * It spans the whole header (below the portrait too), so it is built outside the split.
  */
 function buildSloganLines(theme: Theme, width: number): string[] {
-	const red = (text: string) => theme.style(text, { fg: SLOGAN_COLOR, bold: true });
-	return [red(RULE_CHAR.repeat(Math.max(1, width))), red(SLOGAN)];
+	const magenta = (text: string) => theme.style(text, { fg: SLOGAN_COLOR, bold: true });
+	return [magenta(RULE_CHAR.repeat(Math.max(1, width))), magenta(SLOGAN)];
 }
 
 /** Right-hand column: Pi version, session metadata, and the workspace. */
@@ -767,8 +776,8 @@ function buildInfoLines(
 	workspace: HeaderWorkspace,
 	now: Date,
 ): string[] {
-	const label = (text: string) => theme.fg("dim", text);
-	const value = (text: string) => theme.fg("accent", cleanText(text));
+	const label = (text: string) => theme.style(text, { fg: NIGHTFOX_DIM });
+	const value = (text: string) => theme.style(cleanText(text), { fg: NIGHTFOX_ACCENT });
 
 	return [
 		theme.bold(value("Pi")) +
@@ -783,7 +792,7 @@ function buildInfoLines(
 		`${label("Today:")} ${value(now.toLocaleString())}`,
 		"",
 		`${label("Workspace:")} ${value(workspace.name)}`,
-		theme.fg("text", cleanText(workspace.path)),
+		theme.style(cleanText(workspace.path), { fg: NIGHTFOX_TEXT }),
 	];
 }
 
@@ -845,7 +854,7 @@ function createHaUiHeader(
 			const art = logoLines(theme, frameIndex);
 			const split = portraitVisible;
 			const infoLines = buildInfoLines(theme, getDetails(), workspace, new Date());
-			const separator = theme.fg("dim", "│");
+			const separator = theme.style("│", { fg: NIGHTFOX_DIM });
 			const body = split
 				? infoLines.map((info, index) => {
 						const portrait = art[index] ?? "";

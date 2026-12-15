@@ -9,19 +9,26 @@ Custom Pi startup header.
    but keeping the art that already shipped with ha-ui):
 
    - **Left column** — ASCII-art **Maxwell the cat** (58 frames from
-     `http://ascii.live/maxwell`, scaled to a compact 8-line height) styled in Dracula
-     purple (`#bd93f9`). The 58 frames advance through an `unref`ed self-rescheduling
+     `http://ascii.live/maxwell`, scaled to a compact 8-line height) styled in Nightfox
+     magenta (`#9d79d6`). The 58 frames advance through an `unref`ed self-rescheduling
      timeout chain instead of a `setInterval`, one pending timer at a time, for **5 full
      rotations** (~23 s at 80 ms per frame) — after that the loop stops re-arming and the
      header never writes to the terminal again. The first keystroke or agent run ends the
      spin early, and `--header-static` skips it entirely. Narrow terminals drop the
      portrait, and a portrait over 39 columns wide is required for it to show at all.
    - **Right column** — Pi version next to `Ha-UI v1.0.0`, session ID, model, provider,
-     thinking level, local date/time, and workspace name and path.
-   - The two columns are separated by a `│` line.
+     thinking level, local date/time, and workspace name and path. Labels use Nightfox
+     `dim` (`#71839b`), values use Nightfox bright magenta (`#baa1e2`), and the path
+     uses the Nightfox foreground (`#cdcecf`).
+   - The two columns are separated by a Nightfox `dim` `│` line.
    - **Footer** — a full-width `─` rule plus the slogan
-     `Manusia akan di gantikan oleh AI? Saya akan lawan 󰈸󰈸`, both drawn in **bold red**
-     (`theme.style(..., { fg: rgbColor(255, 0, 0), bold: true })`), rendered under both columns.
+     `Manusia akan di gantikan oleh AI? Saya akan lawan 󰈸󰈸`, both drawn in **bold
+     Nightfox magenta** (`theme.style(..., { fg: rgbColor(157, 121, 214), bold: true })`),
+     rendered under both columns.
+
+   All header colors come from the Nightfox (opaque) palette —
+   [cange/nightfox.zed](https://github.com/cange/nightfox.zed) — instead of the Pi theme
+   tokens, so the header keeps the Nightfox look whichever Pi theme is active.
 
    On narrow terminals (below `portrait width + 39` columns) the portrait is hidden and
    the info stacks in a single column. Every rendered line is clipped to the terminal
